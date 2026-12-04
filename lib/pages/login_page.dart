@@ -13,22 +13,22 @@ class _LoginScreenState extends State<LoginScreen> {
   final _employeeIdController = TextEditingController();
   final _employeePasswordController = TextEditingController();
   void _login(){
-    final emp_use = _employeeIdController.text.trim();
-    final emp_pass = _employeePasswordController.text.trim();
-    if (emp_use.isEmpty || emp_pass.isEmpty) {
+    final id = _employeeIdController.text.trim();
+    final pass = _employeePasswordController.text.trim();
+    if (id.isEmpty || pass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Enter Employee ID and Password')),
       );
       return;
     }
-    final match = dummyEmpoyee.where((e) => e['id'] == emp_use).toList();
+    final match = dummyEmpoyee.where((e) => e['id'] == id).toList();
     if(match.isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No user found of entered User ID')),
       );
       return;
     }
-    if (match.first['password'] != emp_pass) {
+    if (match.first['password'] != pass) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Wrong Password Entered')),
       );
@@ -36,7 +36,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     Navigator.of(context).push(MaterialPageRoute(
       builder: (context){
-        return Dashboard();
+        return Dashboard(
+          employee: match.first,
+          );
       }
       ));
 

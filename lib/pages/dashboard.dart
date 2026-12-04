@@ -3,30 +3,41 @@ import 'package:rm_field_portal/widgets/kpi_card.dart';
 import 'package:rm_field_portal/widgets/quick_action_tile.dart';
 import 'package:rm_field_portal/widgets/followup_card.dart';
 import '../pages/customer_list_screen.dart';
+import '../data/followup_data.dart';
 // Change this path/class name to match your customer list page
 
 import "../color/appcolor.dart";
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  const Dashboard({
+    super.key,
+    required this.employee,
+  });
 
+  final Map<String, dynamic> employee;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
 
 class _DashboardState extends State<Dashboard> {
   int _currentIndex = 0;
-
+  
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final filteredFollowUps = dummyFollowUps.where(
+      (e) => e['employeeId'] == widget.employee['id'],
+    ).toList();
 
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
             // Header + overlapping KPI strip
-            _buildHeaderWithKpis(theme),
+_buildHeaderWithKpis(
+  theme: theme,
+  employee: widget.employee,
+),
             const SizedBox(height: 24),
 
             Padding(
@@ -83,25 +94,41 @@ class _DashboardState extends State<Dashboard> {
                     ],
                   ),
                   const SizedBox(height: 8),
+                  SizedBox(
+                    height: 300,
+                    child: ListView.separated(
+                      itemCount: filteredFollowUps.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final cust = filteredFollowUps[index];
 
-                  const FollowUpCard(
-                    customerName: 'Amit Verma',
-                    taskType: 'Call',
-                    dueTime: '10:30 AM',
-                  ),
-                  const SizedBox(height: 12),
-                  const FollowUpCard(
-                    customerName: 'Priya Nair',
-                    taskType: 'Visit',
-                    dueTime: '12:00 PM',
-                  ),
-                  const SizedBox(height: 12),
-                  const FollowUpCard(
-                    customerName: 'Rohan Desai',
-                    taskType: 'KYC',
-                    dueTime: '03:15 PM',
+                        return FollowUpCard(
+                          customerName: cust['customerName'].toString(),
+                          taskType: cust['taskType'].toString(),
+                          dueTime: cust['dueTime'].toString(),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 24),
+                  // const FollowUpCard(
+                  //   customerName: 'Amit Verma',
+                  //   taskType: 'Call',
+                  //   dueTime: '10:30 AM',
+                  // ),
+                  // const SizedBox(height: 12),
+                  // const FollowUpCard(
+                  //   customerName: 'Priya Nair',
+                  //   taskType: 'Visit',
+                  //   dueTime: '12:00 PM',
+                  // ),
+                  // const SizedBox(height: 12),
+                  // const FollowUpCard(
+                  //   customerName: 'Rohan Desai',
+                  //   taskType: 'KYC',
+                  //   dueTime: '03:15 PM',
+                  // ),
+                  // const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -124,7 +151,27 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  Widget _buildHeaderWithKpis(ThemeData theme) {
+Widget _buildHeaderWithKpis({
+  required ThemeData theme,
+  required Map<String, dynamic> employee,
+}) {  
+final hour = DateTime.now().hour;
+String formatNumber(dynamic value) {
+  double number = double.tryParse(value.toString()) ?? 0;
+
+  if (number >= 100000) {
+    return '${(number / 100000).toStringAsFixed(1)}L';
+  } else if (number >= 1000) {
+    return '${(number / 1000).toStringAsFixed(1)}K';
+  }
+
+  return number.toStringAsFixed(0);
+}
+final greeting = hour < 12
+    ? 'Good Morning'
+    : hour < 17
+        ? 'Good Afternoon'
+        : 'Good Evening';
     return Stack(
       children: [
         // Navy header (120dp)
@@ -158,12 +205,12 @@ class _DashboardState extends State<Dashboard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Good Morning,',
+                          greeting,
                           style: theme.textTheme.bodySmall
                               ?.copyWith(color: AppColors.headerSubtext),
                         ),
                         Text(
-                          'Rahul Sharma',
+                          employee['name'].toString(),
                           style: theme.textTheme.titleMedium
                               ?.copyWith(color: Colors.white),
                         ),
@@ -202,7 +249,7 @@ class _DashboardState extends State<Dashboard> {
         // KPI row starts at 100dp, so it overlaps the header by 20dp
         Padding(
           padding: const EdgeInsets.only(top: 100, left: 16, right: 16),
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
                 child: KpiCard(
@@ -214,7 +261,7 @@ class _DashboardState extends State<Dashboard> {
               SizedBox(width: 12),
               Expanded(
                 child: KpiCard(
-                  value: '₹18.5L',
+                  value: formatNumber(employee['monthlyTarget']),
                   label: 'Monthly Target',
                   valueColor: AppColors.success,
                 ),

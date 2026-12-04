@@ -1,18 +1,160 @@
 import 'package:material_ui/material_ui.dart';
+import '../color/appcolor.dart';
 
+enum CustomerFilter { all, hot, pendingKyc, closed }
 
-class CustomerListScreen extends StatelessWidget {
+class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
 
   @override
+  State<CustomerListScreen> createState() => _CustomerListScreenState();
+}
+
+class _CustomerListScreenState extends State<CustomerListScreen> {
+  CustomerFilter _filter = CustomerFilter.all;
+  String _query = '';
+
+  static const _labels = {
+    CustomerFilter.all: 'All',
+    CustomerFilter.hot: 'Hot Leads',
+    CustomerFilter.pendingKyc: 'Pending KYC',
+    CustomerFilter.closed: 'Closed',
+  };
+
+  bool _matchesFilter(Customer c, CustomerFilter f) {
+    switch (f) {
+      case CustomerFilter.all:
+        return true;
+      case CustomerFilter.hot:
+        return c.status == CustomerStatus.hot;
+      case CustomerFilter.pendingKyc:
+        return c.status == CustomerStatus.pendingKyc;
+      case CustomerFilter.closed:
+        return c.status == CustomerStatus.closed;
+    }
+  }
+
+  int _count(CustomerFilter f) =>
+      dummyCustomers.where((c) => _matchesFilter(c, f)).length;
+
+  List<Customer> get _visibleCustomers {
+    final q = _query.toLowerCase();
+    return dummyCustomers.where((c) {
+      final matchesSearch =
+          c.name.toLowerCase().contains(q) || c.cif.contains(q);
+      return _matchesFilter(c, _filter) && matchesSearch;
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final customers = _visibleCustomers;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.secondary,
+        backgroundColor: AppColors.navy,
         foregroundColor: Colors.white,
         title: const Text('Customer Directory'),
+        actions: [
+          IconButton(onPressed: () {}, icon: const Icon(Icons.filter_list)),
+        ],
       ),
-      body: const Center(child: Text('Customer list goes here')),
+      body: Column(
+        children: [
+          _buildSearchAndFilters(),
+          Expanded(
+            child: customers.isEmpty
+                ? Center(
+                    child: Text(
+                      'No customers found',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: customers.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final customer = customers[index];
+                      return CustomerCard(
+                        customer: customer,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  CustomerDetailScreen(customer: customer),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchAndFilters() {
+    return Container(
+      width: double.infinity,
+      color: AppColors.surface,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          // Search field (44dp)
+          SizedBox(
+            height: 44,
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value.trim()),
+              decoration: InputDecoration(
+                hintText: 'Search by name or CIF...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: AppColors.background,
+                contentPadding: EdgeInsets.zero,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Filter chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: CustomerFilter.values.map((f) {
+                final selected = _filter == f;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('${_labels[f]} (${_count(f)})'),
+                    selected: selected,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: AppColors.surface,
+                    side: BorderSide(
+                      color: selected ? AppColors.primary : AppColors.divider,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    labelStyle: TextStyle(
+                      color: selected ? Colors.white : AppColors.textSecondary,
+                    ),
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
