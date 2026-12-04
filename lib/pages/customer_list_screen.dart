@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../color/appcolor.dart';
+import '../models/customer_model.dart';
+import '../data/customers_data.dart';
+import '../widgets/customer_card.dart';
+import '../pages/customer_detail_screen.dart';
 
 enum CustomerFilter { all, hot, pendingKyc, closed }
 
