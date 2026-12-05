@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:rm_field_portal/pages/dashboard.dart';
 import '../data/employee_data.dart';
+import '../providers/session_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,24 +23,23 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       return;
     }
-    final match = dummyEmployee.where((e) => e['id'] == id).toList();
+    final match = dummyEmployee.where((e) => e.id == id).toList();
     if(match.isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No user found of entered User ID')),
       );
       return;
     }
-    if (match.first['password'] != pass) {
+    if (match.first.password != pass) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Wrong Password Entered')),
       );
       return;
     }
+    Provider.of<SessionProvider>(context,listen: false).login(match.first);
     Navigator.of(context).pushReplacement(MaterialPageRoute(
       builder: (context){
-        return Dashboard(
-          employee: match.first,
-          );
+        return Dashboard();
       }
       ));
 

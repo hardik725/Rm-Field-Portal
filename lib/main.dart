@@ -1,8 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import './pages/login_page.dart';
+import './providers/session_provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => SessionProvider(),
+      child: const MyApp(),
+      )
+  );
 }
 
 class MyApp extends StatelessWidget {

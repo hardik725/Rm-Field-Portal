@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:rm_field_portal/providers/session_provider.dart';
 import '../color/appcolor.dart';
 import '../models/customer_model.dart';
 import '../data/customers_data.dart';
@@ -8,7 +10,7 @@ import '../pages/customer_detail_screen.dart';
 enum CustomerFilter { all, hot, pendingKyc, closed }
 
 class CustomerListScreen extends StatefulWidget {
-  const CustomerListScreen({super.key});
+  const CustomerListScreen({super.key,});
 
   @override
   State<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -17,7 +19,6 @@ class CustomerListScreen extends StatefulWidget {
 class _CustomerListScreenState extends State<CustomerListScreen> {
   CustomerFilter _filter = CustomerFilter.all;
   String _query = '';
-
   static const _labels = {
     CustomerFilter.all: 'All',
     CustomerFilter.hot: 'Hot Leads',
@@ -41,9 +42,12 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
   int _count(CustomerFilter f) =>
       dummyCustomers.where((c) => _matchesFilter(c, f)).length;
 
-  List<Customer> get _visibleCustomers {
+  List<Customer> _myCustomers(String rmId) =>
+      dummyCustomers.where((c) => c.rmId == rmId).toList();  
+
+  List<Customer> _visibleCustomers(List<Customer> mine) {
     final q = _query.toLowerCase();
-    return dummyCustomers.where((c) {
+    return mine.where((c) {
       final matchesSearch =
           c.name.toLowerCase().contains(q) || c.cif.contains(q);
       return _matchesFilter(c, _filter) && matchesSearch;
@@ -52,7 +56,9 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final customers = _visibleCustomers;
+    final employee = context.watch<SessionProvider>().employee;
+    final myCustomers = employee == null ? dummyCustomers : _myCustomers(employee.id);
+    final customers = _visibleCustomers(myCustomers);
 
     return Scaffold(
       appBar: AppBar(
