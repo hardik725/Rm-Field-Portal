@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rm_field_portal/pages/employee_profile.dart';
+import 'package:rm_field_portal/pages/kpi_comp.dart';
 import 'package:rm_field_portal/widgets/kpi_card.dart';
 import 'package:rm_field_portal/widgets/quick_action_tile.dart';
 import 'package:rm_field_portal/widgets/followup_card.dart';
@@ -21,6 +23,7 @@ class Dashboard extends StatefulWidget {
 
 class _DashboardState extends State<Dashboard> {
   int _currentIndex = 0;
+  List <Widget> render_pages = [KpiComp(),CustomerListScreen(),EmployeeProfile()]; 
   
   @override
   Widget build(BuildContext context) {
@@ -85,7 +88,7 @@ _buildHeaderWithKpis(
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const CustomerListScreen(),
+                              builder: (_) => CustomerListScreen(managerId: widget.employee['id'] as String),
                             ),
                           );
                         },

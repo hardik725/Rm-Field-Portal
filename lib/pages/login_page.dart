@@ -21,7 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       return;
     }
-    final match = dummyEmpoyee.where((e) => e['id'] == id).toList();
+    final match = dummyEmployee.where((e) => e['id'] == id).toList();
     if(match.isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No user found of entered User ID')),

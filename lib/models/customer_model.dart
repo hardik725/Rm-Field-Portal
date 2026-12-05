@@ -11,6 +11,9 @@ class Customer {
   final String panStatus;
   final String currentProduct;
   final String eligibleLimit;
+  final String rmId;
+  final String rmName;
+  final String rmAssignedOn;
 
   const Customer({
     required this.cif,
@@ -23,6 +26,9 @@ class Customer {
     required this.panStatus,
     required this.currentProduct,
     required this.eligibleLimit,
+    required this.rmId,
+    required this.rmName,
+    required this.rmAssignedOn
   });
 
   // "Amit Verma" -> "AV"
