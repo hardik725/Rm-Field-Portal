@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:rm_field_portal/utils/app_route.dart';
 import '../color/appcolor.dart';
 import '../providers/session_provider.dart';
 import '../pages/login_page.dart'; // adjust path if needed
+import '../utils/app_toast.dart';
 
 class EmployeeProfile extends StatelessWidget {
   const EmployeeProfile({super.key});
@@ -35,8 +37,9 @@ class EmployeeProfile extends StatelessWidget {
 
   void _logout(BuildContext context) {
     context.read<SessionProvider>().logout();
+    AppToast.success(context, 'User LoggedOut successfully');
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      AppRoute.fade(const LoginScreen()),
       (route) => false,
     );
   }

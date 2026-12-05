@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:rm_field_portal/providers/session_provider.dart';
+import 'package:rm_field_portal/utils/app_route.dart';
 import '../color/appcolor.dart';
 import '../models/customer_model.dart';
 import '../data/customers_data.dart';
@@ -39,8 +40,8 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     }
   }
 
-  int _count(CustomerFilter f) =>
-      dummyCustomers.where((c) => _matchesFilter(c, f)).length;
+  int _count(List<Customer> mine, CustomerFilter f) =>
+      mine.where((c) => _matchesFilter(c, f)).length;
 
   List<Customer> _myCustomers(String rmId) =>
       dummyCustomers.where((c) => c.rmId == rmId).toList();  
@@ -71,7 +72,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
       ),
       body: Column(
         children: [
-          _buildSearchAndFilters(),
+          _buildSearchAndFilters(myCustomers),
           Expanded(
             child: customers.isEmpty
                 ? Center(
@@ -92,10 +93,9 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  CustomerDetailScreen(customer: customer),
-                            ),
+                            AppRoute.sharedAxis(
+                              CustomerDetailScreen(customer: customer)
+                            )
                           );
                         },
                       );
@@ -107,7 +107,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(List<Customer> mine) {
     return Container(
       width: double.infinity,
       color: AppColors.surface,
@@ -143,7 +143,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text('${_labels[f]} (${_count(f)})'),
+                    label: Text('${_labels[f]} (${_count(mine,f)})'),
                     selected: selected,
                     showCheckmark: false,
                     selectedColor: AppColors.primary,

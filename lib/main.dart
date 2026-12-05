@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:toastification/toastification.dart';
 import './pages/login_page.dart';
 import './providers/session_provider.dart';
 
@@ -7,7 +8,7 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => SessionProvider(),
-      child: const MyApp(),
+      child: ToastificationWrapper(child: const MyApp()),
       )
   );
 }
@@ -44,6 +45,7 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
+      debugShowCheckedModeBanner: false,
       title: 'Rm Field Portal',
       home: Scaffold(
         body: LoginScreen(),

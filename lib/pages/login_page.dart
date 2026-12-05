@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:rm_field_portal/pages/dashboard.dart';
+import 'package:rm_field_portal/utils/app_route.dart';
 import '../data/employee_data.dart';
 import '../providers/session_provider.dart';
+import '../utils/app_toast.dart';
+import '../utils/app_toast.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,31 +21,23 @@ class _LoginScreenState extends State<LoginScreen> {
     final id = _employeeIdController.text.trim();
     final pass = _employeePasswordController.text.trim();
     if (id.isEmpty || pass.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Enter Employee ID and Password')),
-      );
+      AppToast.warning(context, 'Missing details', 'Enter ${id.isEmpty ? 'Employee Id' : 'password'}');
       return;
     }
     final match = dummyEmployee.where((e) => e.id == id).toList();
-    if(match.isEmpty){
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No user found of entered User ID')),
-      );
+    if (match.isEmpty) {
+      AppToast.error(context, 'User not found', 'Check your Employee ID');
       return;
     }
     if (match.first.password != pass) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Wrong Password Entered')),
-      );
+      AppToast.error(context, 'Wrong password', 'Please try again');
       return;
     }
-    Provider.of<SessionProvider>(context,listen: false).login(match.first);
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (context){
-        return Dashboard();
-      }
-      ));
-
+    context.read<SessionProvider>().login(match.first);
+    AppToast.success(context, 'Welcome back, ${match.first.name}', 'Signed in successfully');
+    Navigator.of(context).pushReplacement(
+      AppRoute.fade(const Dashboard())
+    );
   }
   @override
   Widget build(BuildContext context) {
