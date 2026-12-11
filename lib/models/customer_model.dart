@@ -30,10 +30,47 @@ class Customer {
     required this.rmName,
     required this.rmAssignedOn
   });
+  Map<String, dynamic> toMap() {
+  return {
+    'cif': cif,
+    'name': name,
+    'segment': segment,
+    'status': status.name,
+    'location': location,
+    'mobile': mobile,
+    'email': email,
+    'panStatus': panStatus,
+    'currentProduct': currentProduct,
+    'eligibleLimit': eligibleLimit,
+    'rmId': rmId,
+    'rmName': rmName,
+    'rmAssignedOn': rmAssignedOn,
+  };
+}
 
   // "Amit Verma" -> "AV"
   String get initials {
     final p = name.trim().split(' ');
     return (p.first[0] + (p.length > 1 ? p.last[0] : '')).toUpperCase();
   }
+}
+  CustomerStatus? parseStatus(String? value) {
+  final text = value
+      .toString()
+      .split('.')
+      .last
+      .toLowerCase()
+      .replaceAll(RegExp('[^a-z]'), '');
+
+  for (final status in CustomerStatus.values) {
+    if (status.name.toLowerCase() == text) return status;
+  }
+  return null;
+}
+
+String initialsOf(Object? name) {
+  final parts = (name?.toString() ?? '').trim().split(RegExp(r'\s+'));
+  if (parts.first.isEmpty) return '?';
+  return (parts.first[0] + (parts.length > 1 ? parts.last[0] : ''))
+      .toUpperCase();
 }

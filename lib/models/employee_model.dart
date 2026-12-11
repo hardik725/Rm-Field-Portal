@@ -40,4 +40,51 @@ class Employee {
     required this.activeLeads,
     required this.status,
   });
+  factory Employee.fromMap(Map<String, dynamic> map) {
+  return Employee(
+    id: map['id'],
+    name: map['name'],
+    email: map['email'],
+    phone: map['phone'],
+    designation: map['designation'],
+    role: map['role'],
+    department: map['department'],
+    branchId: map['branchId'],
+    branchName: map['branchName'],
+    region: map['region'],
+    reportingManagerId: map['reportingManagerId'],
+    reportingManagerName: map['reportingManagerName'],
+    joiningDate: map['joiningDate'],
+    monthlyTarget: map['monthlyTarget'],
+    achievedAmount: map['achievedAmount'],
+    totalClients: map['totalClients'],
+    activeLeads: map['activeLeads'],
+    status: map['status'],
+    password: map['password'],
+  );
 }
+  Map<String, dynamic> toMap() {
+  return {
+    'id': id,
+    'password': password,
+    'name': name,
+    'email': email,
+    'phone': phone,
+    'designation': designation,
+    'role': role,
+    'department': department,
+    'branchId': branchId,
+    'branchName': branchName,
+    'region': region,
+    'reportingManagerId': reportingManagerId,
+    'reportingManagerName': reportingManagerName,
+    'joiningDate': joiningDate,
+    'monthlyTarget': monthlyTarget,
+    'achievedAmount': achievedAmount,
+    'totalClients': totalClients,
+    'activeLeads': activeLeads,
+    'status': status,
+  };
+}
+}
+

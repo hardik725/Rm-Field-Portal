@@ -1,0 +1,185 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+import '../data/dummy_data.dart';
+
+class DatabaseService {
+  static final DatabaseService instance =
+      DatabaseService._internal();
+
+  static Database? _database;
+
+  DatabaseService._internal();
+
+  Future<Database> get database async {
+    if (_database != null && _database!.isOpen) {
+      return _database!;
+    }
+
+    _database = await _initDatabase();
+    return _database!;
+  }
+
+  Future<Database> _initDatabase() async {
+    final databasePath = await getDatabasesPath();
+
+    final path = join(databasePath, 'rm_field_portal.db');
+
+    return await openDatabase(
+      path,
+      version: 1,
+
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE employees (
+            id TEXT PRIMARY KEY,
+            password TEXT NOT NULL,
+            name TEXT NOT NULL,
+            email TEXT,
+            phone TEXT,
+            designation TEXT,
+            role TEXT,
+            department TEXT,
+            branchId TEXT,
+            branchName TEXT,
+            region TEXT,
+            reportingManagerId TEXT,
+            reportingManagerName TEXT,
+            joiningDate TEXT,
+            monthlyTarget TEXT,
+            achievedAmount TEXT,
+            totalClients INTEGER,
+            activeLeads INTEGER,
+            status TEXT
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE customers (
+            cif TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            segment TEXT,
+            status TEXT,
+            location TEXT,
+            mobile TEXT,
+            email TEXT,
+            panStatus TEXT,
+            currentProduct TEXT,
+            eligibleLimit TEXT,
+            rmId TEXT,
+            rmName TEXT,
+            rmAssignedOn TEXT,
+            FOREIGN KEY (rmId) REFERENCES employees(id)
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE followups (
+            id TEXT PRIMARY KEY,
+            employeeId TEXT NOT NULL,
+            customerCif TEXT NOT NULL,
+            name TEXT,
+            taskType TEXT,
+            dueDate TEXT,
+            dueTime TEXT,
+            FOREIGN KEY (employeeId) REFERENCES employees(id),
+            FOREIGN KEY (customerCif) REFERENCES customers(cif)
+          )
+        ''');
+
+        await db.execute(
+          'CREATE INDEX idx_customers_rmId ON customers(rmId)',
+        );
+
+        await db.execute(
+          'CREATE INDEX idx_followups_employeeId ON followups(employeeId)',
+        );
+
+        await db.execute(
+          'CREATE INDEX idx_followups_customerCif ON followups(customerCif)',
+        );
+
+        // Import the initial data after creating the tables.
+        await _seedInitialData(db);
+      },
+    );
+  }
+
+  Future<void> _seedInitialData(Database db) async {
+    final batch = db.batch();
+
+    // Insert employees first.
+    for (final employee in dummyEmployees) {
+      batch.insert(
+        'employees',
+        employee.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+
+    // Then customers.
+    for (final customer in dummyCustomers) {
+      batch.insert(
+        'customers',
+        customer.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+
+    // Finally, follow-ups.
+    for (final followup in dummyFollowUps) {
+      batch.insert(
+        'followups',
+        followup.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+
+    await batch.commit(noResult: true);
+  }
+
+  Future<Map<String, dynamic>?> getEmployeeById(String id) async {
+  final db = await database;
+
+  final result = await db.query(
+    'employees',
+    where: 'id = ?',
+    whereArgs: [id],
+    limit: 1,
+  );
+
+  if (result.isEmpty) return null;
+
+  return result.first;
+}
+  Future<List<Map<String, dynamic>>> getFollowUpData(String id) async {
+    final db = await database;
+    final result = await db.query(
+      'followups',
+      where: 'employeeId = ?',
+      whereArgs: [id],
+    );
+    return result;
+  }
+
+  Future<List<Map<String, dynamic>>> getCustomerData(String id) async {
+    final db = await database;
+    final result = await db.query(
+      'customers',
+      where: 'rmId = ?',
+      whereArgs: [id],
+    );
+    return result;
+  }
+
+  Future<void> closeDatabase() async {
+    if (_database != null && _database!.isOpen) {
+      await _database!.close();
+      _database = null;
+    }
+  }
+}

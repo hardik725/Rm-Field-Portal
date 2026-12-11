@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rm_field_portal/models/customer_model.dart';
 import '../color/appcolor.dart';
 import 'package:rm_field_portal/widgets/status_badge.dart';
-import '../models/customer_model.dart';
+// import '../models/customer_model.dart';
 
 class CustomerCard extends StatelessWidget {
-  final Customer customer;
+  final Map<String,dynamic> customer;
   final VoidCallback onTap;
 
   const CustomerCard({
@@ -16,7 +17,7 @@ class CustomerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
+    CustomerStatus? stat = parseStatus(customer['status']);
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
@@ -41,7 +42,7 @@ class CustomerCard extends StatelessWidget {
                       color: AppColors.navy.withValues(alpha: 0.1),
                     ),
                     child: Text(
-                      customer.initials,
+                      initialsOf(customer['name']),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.navy,
                         fontWeight: FontWeight.bold,
@@ -54,17 +55,17 @@ class CustomerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          customer.name,
+                          customer['name'].toString(),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(customer.segment, style: theme.textTheme.bodySmall),
+                        Text(customer['segment'].toString(), style: theme.textTheme.bodySmall),
                       ],
                     ),
                   ),
-                  StatusBadge(status: customer.status),
+                  if (stat != null) StatusBadge(status: stat),
                 ],
               ),
 
@@ -82,7 +83,7 @@ class CustomerCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      customer.location,
+                      customer['location'].toString(),
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall,
                     ),

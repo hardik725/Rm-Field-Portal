@@ -1,30 +1,49 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+// import 'package:rm_field_portal/models/customer_model.dart';
 import 'package:rm_field_portal/pages/follow_up_page.dart';
+import 'package:rm_field_portal/providers/followUp_provider.dart';
+// import 'package:rm_field_portal/services/database_service.dart';
 import 'package:rm_field_portal/utils/app_route.dart';
 import '../color/appcolor.dart';
-import '../data/followup_data.dart';
+// import '../data/followup_data.dart';
 import '../models/employee_model.dart';
 import '../providers/session_provider.dart';
 import '../widgets/kpi_card.dart';
 import '../widgets/quick_action_tile.dart';
 import '../widgets/followup_card.dart';
-import '../pages/customer_list_screen.dart';
-import '../data/followup_data.dart';
+// import '../pages/customer_list_screen.dart';
 
-class KpiComp extends StatelessWidget {
+class KpiComp extends StatefulWidget {
   /// Called when "View All" is tapped, so Dashboard can switch to the Customers tab.
   final VoidCallback onViewAll;
 
   const KpiComp({super.key, required this.onViewAll});
 
   @override
+  State<KpiComp> createState() => _KpiCompState();
+}
+
+class _KpiCompState extends State<KpiComp> {
+  List < Map <String,dynamic>> followUpData = [];
+  bool isLoading = true;
+  void _loadFollowUps () {
+    final fd = context.read<FollowupProvider>().followUpData;
+    setState(() {
+      followUpData = fd;
+      isLoading = false;
+    });
+  }
+
+  @override
+  void initState(){
+    super.initState();
+    _loadFollowUps();
+  }
+  @override
   Widget build(BuildContext context) {
     final employee = context.watch<SessionProvider>().employee!;
     final theme = Theme.of(context);
-    final filteredFollowUps = dummyFollowUps
-        .where((e) => e.employeeId == employee.id)
-        .toList();
 
     return SingleChildScrollView(
       child: Column(
@@ -81,18 +100,21 @@ class KpiComp extends StatelessWidget {
                 ),
                 SizedBox(
                   height: 400,
-                  child: filteredFollowUps.isEmpty
+                  child: isLoading ?
+                  const Center(child: CircularProgressIndicator())
+                  :
+                  followUpData.isEmpty
                       ? const Center(child: Text('No follow-ups today'))
                       : ListView.separated(
-                          itemCount: filteredFollowUps.length,
+                          itemCount: followUpData.length,
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
-                            final cust = filteredFollowUps[index];
+                            final cust = followUpData[index];
                             return FollowUpCard(
-                              customerName: cust.name.toString(),
-                              taskType: cust.taskType.toString(),
-                              dueTime: cust.dueTime.toString(),
+                              customerName: cust['name'].toString(),
+                              taskType: cust['taskType'].toString(),
+                              dueTime: cust['dueTime'].toString(),
                             );
                           },
                         ),

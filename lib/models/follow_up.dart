@@ -16,4 +16,15 @@ class FollowUp {
       required this.dueDate,
       required this.dueTime,
       });
+  Map<String, dynamic> toMap() {
+  return {
+    'id': id,
+    'employeeId': employeeId,
+    'customerCif': customerCif,
+    'name': name,
+    'taskType': taskType,
+    'dueDate': dueDate,
+    'dueTime': dueTime,
+  };
+}
 }

@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:rm_field_portal/providers/session_provider.dart';
+// import 'package:rm_field_portal/models/employee_model.dart';
+import 'package:rm_field_portal/providers/customer_provider.dart';
+// import 'package:rm_field_portal/providers/session_provider.dart';
+// import 'package:rm_field_portal/services/database_service.dart';
 import 'package:rm_field_portal/utils/app_route.dart';
 import '../color/appcolor.dart';
 import '../models/customer_model.dart';
-import '../data/customers_data.dart';
+// import '../data/customers_data.dart';
 import '../widgets/customer_card.dart';
 import '../pages/customer_detail_screen.dart';
 
-enum CustomerFilter { all, hot, pendingKyc, closed }
+enum CustomerFilter { all, hot, pendingKyc, verified, closed}
 
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key,});
@@ -20,47 +23,60 @@ class CustomerListScreen extends StatefulWidget {
 class _CustomerListScreenState extends State<CustomerListScreen> {
   CustomerFilter _filter = CustomerFilter.all;
   String _query = '';
+  List<Map<String,dynamic>> customerdata = [];
+  bool isLoading = true;
+  void _loadCustomerData () {
+    // Employee employee = context.read<SessionProvider>().employee!;
+    List<Map<String,dynamic>> data = context.read<CustomerProvider>().customerData;
+    setState(() {
+      customerdata = data;
+      isLoading = false;
+    });
+  }
+
   static const _labels = {
     CustomerFilter.all: 'All',
     CustomerFilter.hot: 'Hot Leads',
     CustomerFilter.pendingKyc: 'Pending KYC',
+    CustomerFilter.verified: 'Verified',
     CustomerFilter.closed: 'Closed',
   };
 
-  bool _matchesFilter(Customer c, CustomerFilter f) {
+  bool _matchesFilter(Map<String,dynamic> c, CustomerFilter f) {
     switch (f) {
       case CustomerFilter.all:
         return true;
       case CustomerFilter.hot:
-        return c.status == CustomerStatus.hot;
+        return  parseStatus(c['status']) == CustomerStatus.hot;
       case CustomerFilter.pendingKyc:
-        return c.status == CustomerStatus.pendingKyc;
+        return parseStatus(c['status']) == CustomerStatus.pendingKyc;
+      case CustomerFilter.verified:
+        return parseStatus(c['status']) == CustomerStatus.verified;      
       case CustomerFilter.closed:
-        return c.status == CustomerStatus.closed;
+        return parseStatus(c['status']) == CustomerStatus.closed;
     }
   }
 
-  int _count(List<Customer> mine, CustomerFilter f) =>
+  int _count(List<Map<String,dynamic>> mine, CustomerFilter f) =>
       mine.where((c) => _matchesFilter(c, f)).length;
 
-  List<Customer> _myCustomers(String rmId) =>
-      dummyCustomers.where((c) => c.rmId == rmId).toList();  
-
-  List<Customer> _visibleCustomers(List<Customer> mine) {
+  List<Map<String,dynamic>> _visibleCustomers(List<Map<String,dynamic>> mine) {
     final q = _query.toLowerCase();
     return mine.where((c) {
       final matchesSearch =
-          c.name.toLowerCase().contains(q) || c.cif.contains(q);
+          c['name'].toLowerCase().contains(q) || c['cif'].contains(q);
       return _matchesFilter(c, _filter) && matchesSearch;
     }).toList();
   }
 
+  @override 
+  void initState(){
+    super.initState();
+    _loadCustomerData();
+  }
   @override
   Widget build(BuildContext context) {
-    final employee = context.watch<SessionProvider>().employee;
-    final myCustomers = employee == null ? dummyCustomers : _myCustomers(employee.id);
-    final customers = _visibleCustomers(myCustomers);
-
+    final customers = _visibleCustomers(customerdata);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.navy,
@@ -70,9 +86,12 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
           IconButton(onPressed: () {}, icon: const Icon(Icons.filter_list)),
         ],
       ),
-      body: Column(
+      body: isLoading ?
+      const Center(child: CircularProgressIndicator())
+      :
+      Column(
         children: [
-          _buildSearchAndFilters(myCustomers),
+          _buildSearchAndFilters(customerdata),
           Expanded(
             child: customers.isEmpty
                 ? Center(
@@ -94,7 +113,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                           Navigator.push(
                             context,
                             AppRoute.sharedAxis(
-                              CustomerDetailScreen(customer: customer)
+                              CustomerDetailScreen(customerCif: customer['cif'].toString())
                             )
                           );
                         },
@@ -107,7 +126,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     );
   }
 
-  Widget _buildSearchAndFilters(List<Customer> mine) {
+  Widget _buildSearchAndFilters(List<Map<String,dynamic>> mine) {
     return Container(
       width: double.infinity,
       color: AppColors.surface,

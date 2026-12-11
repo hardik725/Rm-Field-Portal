@@ -1,15 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:rm_field_portal/providers/customer_provider.dart';
+import 'package:rm_field_portal/providers/followUp_provider.dart';
 import 'package:toastification/toastification.dart';
 import './pages/login_page.dart';
 import './providers/session_provider.dart';
+import './services/database_service.dart';
 
-void main() {
+Future<void> main () async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DatabaseService.instance.database;
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => SessionProvider(),
-      child: ToastificationWrapper(child: const MyApp()),
-      )
+    MultiProvider(providers: 
+    [
+      ChangeNotifierProvider(create: (_) => SessionProvider()),
+      ChangeNotifierProvider(create: (_) => FollowupProvider()),
+      ChangeNotifierProvider(create: (_) => CustomerProvider())
+    ],
+    child: ToastificationWrapper(child: const MyApp()),)
   );
 }
 
