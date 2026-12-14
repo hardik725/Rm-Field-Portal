@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 import '../data/dummy_data.dart';
+import '../models/customer_model.dart';
 
 class DatabaseService {
   static final DatabaseService instance =
@@ -174,6 +175,20 @@ class DatabaseService {
       whereArgs: [id],
     );
     return result;
+  }
+
+  Future<void> updateStatus(String cif, CustomerStatus status) async {
+    final db = await database;
+    final count = await db.update(
+      'customers',
+      {'panStatus': status.name},
+      where: 'cif = ?',
+      whereArgs: [cif],
+    );
+
+    if (count == 0) {
+      throw StateError('No customer found with cif $cif');
+    }
   }
 
   Future<void> closeDatabase() async {

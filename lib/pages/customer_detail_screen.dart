@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:rm_field_portal/pages/status_update_form.dart';
 import 'package:rm_field_portal/providers/customer_provider.dart';
 import '../color/appcolor.dart';
 import '../models/customer_model.dart';
@@ -25,20 +26,24 @@ class CustomerDetailScreen extends StatefulWidget {
 
 class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   Map <String,dynamic>customer = {};
-  void _getCustomerDetails () {
-    Map<String,dynamic> cust = context.read<CustomerProvider>().getCustomerDetailById(widget.customerCif) ?? {};
-    setState(() {
-      customer = cust;
-    });
-  }
-  @override
-  void initState(){
-    super.initState();
-    _getCustomerDetails();
-  }
-  String _text(String key) => customer[key]?.toString() ?? '-';
+  // void _getCustomerDetails () {
+  //   Map<String,dynamic> cust = context.read<CustomerProvider>().getCustomerDetailById(widget.customerCif) ?? {};
+  //   setState(() {
+  //     customer = cust;
+  //   });
+  // }
+  // @override
+  // void initState(){
+  //   super.initState();
+  //   _getCustomerDetails();
+  // }
+  // String _text(String key) => customer[key]?.toString() ?? '-';
   @override
   Widget build(BuildContext context) {
+  customer = context
+          .watch<CustomerProvider>()
+          .getCustomerDetailById(widget.customerCif) ??
+      {};
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -228,7 +233,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => StatusUpdateForm(cif: customer['cif'], )));
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,

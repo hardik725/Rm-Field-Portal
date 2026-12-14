@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:rm_field_portal/providers/followUp_provider.dart';
 import '../color/appcolor.dart';
-import '../data/customers_data.dart';
+// import '../data/customers_data.dart';
 // import '../data/followup_data.dart';
 import '../models/follow_up.dart';
 import '../providers/session_provider.dart';
