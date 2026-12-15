@@ -3,6 +3,14 @@ import 'package:path/path.dart';
 
 import '../data/dummy_data.dart';
 import '../models/customer_model.dart';
+import 'package:uuid/uuid.dart';
+
+class IdGenerator {
+  static const _uuid = Uuid();
+
+  /// Random unique ID, e.g. "3b241101-e2bb-4255-8caf-4136c566a962"
+  static String newId() => _uuid.v4();
+}
 
 class DatabaseService {
   static final DatabaseService instance =
@@ -135,11 +143,13 @@ class DatabaseService {
     for (final followup in dummyFollowUps) {
       batch.insert(
         'followups',
-        followup.toMap(),
+        {
+          ...followup.toMap(),
+          'id': IdGenerator.newId(), // placed last, so it overrides any id in toMap()
+        },
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
     }
-
     await batch.commit(noResult: true);
   }
 
@@ -190,6 +200,36 @@ class DatabaseService {
       throw StateError('No customer found with cif $cif');
     }
   }
+
+Future<Map<String, dynamic>> addNewFollowUp(
+  String cif,
+  String taskType,
+  String dueDate,
+  String dueTime,
+  Map<String, dynamic> rm,
+  Map<String, dynamic> cust,
+) async {
+  final db = await database;
+
+  final followUp = <String, dynamic>{
+    'id': IdGenerator.newId(),
+    'employeeId': rm['id'],
+    'customerCif': cif,
+    'name': cust['name'],
+    'taskType': taskType,
+    'dueDate': dueDate,
+    'dueTime': dueTime,
+  };
+
+  // Throws a DatabaseException on failure (foreign key, duplicate id, etc.)
+  await db.insert(
+    'followups',
+    followUp,
+    conflictAlgorithm: ConflictAlgorithm.abort,
+  );
+
+  return followUp;
+}
 
   Future<void> closeDatabase() async {
     if (_database != null && _database!.isOpen) {

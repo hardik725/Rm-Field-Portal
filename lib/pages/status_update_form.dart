@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:rm_field_portal/models/customer_model.dart';
-import 'package:rm_field_portal/services/database_service.dart';
+// import 'package:rm_field_portal/models/customer_model.dart';
+// import 'package:rm_field_portal/services/database_service.dart';
 import '../providers/customer_provider.dart';
 
 enum CustomerStatus {
@@ -17,8 +18,10 @@ enum CustomerStatus {
 class StatusUpdateForm extends StatefulWidget {
   
   const StatusUpdateForm({super.key,
-  required this.cif});
+  required this.cif,
+  required this.currentStatus});
   final String cif;
+  final String currentStatus;
   @override
   State<StatusUpdateForm> createState() => _StatusUpdateFormState();
 }
@@ -27,6 +30,21 @@ class _StatusUpdateFormState extends State<StatusUpdateForm> {
   final _formKey = GlobalKey<FormState>();
   final _remarks = TextEditingController();
   CustomerStatus? _status;
+  CustomerStatus? _parseStatus(String raw) {
+  final value = raw.trim().toLowerCase();
+  for (final status in CustomerStatus.values) {
+    if (status.name.toLowerCase() == value ||
+        status.label.toLowerCase() == value) {
+      return status;
+    }
+  }
+  return null; // unknown value: nothing preselected
+  }
+  @override
+  void initState() {
+    super.initState();
+    _status = _parseStatus(widget.currentStatus);
+  }
 
   @override
   void dispose() {
@@ -58,7 +76,7 @@ class _StatusUpdateFormState extends State<StatusUpdateForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Update status')),
+      appBar: AppBar(title: const Text('Update PanStatus')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(

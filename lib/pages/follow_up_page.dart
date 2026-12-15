@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:rm_field_portal/pages/new_followUp_page.dart';
 import 'package:rm_field_portal/providers/followUp_provider.dart';
 import '../color/appcolor.dart';
 // import '../data/customers_data.dart';
@@ -55,21 +56,22 @@ class _FollowUpListScreenState extends State<FollowUpListScreen> {
       AppRoute.sharedAxis(CustomerDetailScreen(customerCif: f['customerCif'].toString())),
     );
   }
-  void _loadFollowUps(){
-    List<Map<String,dynamic>>data = context.read<FollowupProvider>().followUpData;
-    setState(() {
-      followUpData = data;
-    });
-  }
-  @override
-  void initState() {
-    super.initState();
-    _loadFollowUps();
-  }
+  // void _loadFollowUps(){
+  //   List<Map<String,dynamic>>data = context.read<FollowupProvider>().followUpData;
+  //   setState(() {
+  //     followUpData = data;
+  //   });
+  // }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _loadFollowUps();
+  // }
 
   @override
   Widget build(BuildContext context) {
     final employee = context.watch<SessionProvider>().employee;
+    followUpData = context.watch<FollowupProvider>().followUpData;
     final items =
         employee == null ? <FollowUp>[] : _visible(employee.id);
 
@@ -78,6 +80,17 @@ class _FollowUpListScreenState extends State<FollowUpListScreen> {
         backgroundColor: AppColors.navy,
         foregroundColor: Colors.white,
         title: const Text('Follow-ups'),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: (){
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => NewFollowupPage()));
+        },
+        backgroundColor: AppColors.navy,
+        foregroundColor: Colors.white,
+        extendedPadding: const EdgeInsets.symmetric(horizontal: 20),
+        icon: const Icon(Icons.add),
+        label: const Text('New Follow-up'),
       ),
       body: Column(
         children: [

@@ -234,7 +234,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             Expanded(
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => StatusUpdateForm(cif: customer['cif'], )));
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => StatusUpdateForm(cif: customer['cif'], currentStatus: customer['panStatus'])));
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
