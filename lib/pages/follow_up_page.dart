@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:rm_field_portal/pages/followup_detail.dart';
 import 'package:rm_field_portal/pages/new_followUp_page.dart';
 import 'package:rm_field_portal/providers/followUp_provider.dart';
 import '../color/appcolor.dart';
@@ -19,9 +20,16 @@ class FollowUpListScreen extends StatefulWidget {
 }
 
 class _FollowUpListScreenState extends State<FollowUpListScreen> {
+  int page = 0;
   String _query = '';
   List<Map<String,dynamic>>followUpData = [];
-  
+
+  void togglePage(){
+    setState(() {
+      page = (page+1)%2;
+    });
+  }
+
   // '03:15 PM' -> minutes since midnight, for sorting
   int _minutes(String t) {
     final m =
@@ -53,25 +61,15 @@ class _FollowUpListScreenState extends State<FollowUpListScreen> {
     // if (match.isEmpty) return;
     Navigator.push(
       context,
-      AppRoute.sharedAxis(CustomerDetailScreen(customerCif: f['customerCif'].toString())),
+      AppRoute.sharedAxis(FollowupDetail(id: f['id'].toString())),
     );
   }
-  // void _loadFollowUps(){
-  //   List<Map<String,dynamic>>data = context.read<FollowupProvider>().followUpData;
-  //   setState(() {
-  //     followUpData = data;
-  //   });
-  // }
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   _loadFollowUps();
-  // }
 
   @override
   Widget build(BuildContext context) {
     final employee = context.watch<SessionProvider>().employee;
-    followUpData = context.watch<FollowupProvider>().followUpData;
+    final data = context.watch<FollowupProvider>().followUpData;
+    followUpData = data.where((e) => e['active'] == (page == 0 ? 1 : 0)).toList();
     final items =
         employee == null ? <FollowUp>[] : _visible(employee.id);
 
@@ -94,6 +92,24 @@ class _FollowUpListScreenState extends State<FollowUpListScreen> {
       ),
       body: Column(
         children: [
+          Container(
+            width: double.infinity,
+            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 0, label: Text('Active')),
+                ButtonSegment(value: 1, label: Text('Inactive')),
+              ],
+              selected: {page},
+              onSelectionChanged: (s) => setState(() => page = s.first),
+              style: SegmentedButton.styleFrom(
+                selectedBackgroundColor: AppColors.navy,
+                selectedForegroundColor: Colors.white,
+              ),
+            ),
+          ),          
           // Search only
           Container(
             width: double.infinity,

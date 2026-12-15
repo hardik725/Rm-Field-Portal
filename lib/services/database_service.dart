@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -92,9 +93,12 @@ class DatabaseService {
             employeeId TEXT NOT NULL,
             customerCif TEXT NOT NULL,
             name TEXT,
+            created TEXT NOT NULL,
+            resolved TEXT,
             taskType TEXT,
             dueDate TEXT,
             dueTime TEXT,
+            active INTEGER NOT NULL DEFAULT 1,
             FOREIGN KEY (employeeId) REFERENCES employees(id),
             FOREIGN KEY (customerCif) REFERENCES customers(cif)
           )
@@ -201,6 +205,17 @@ class DatabaseService {
     }
   }
 
+  Future<void>updateFollowUpStatus(String id, String today) async{
+    final db = await database;
+    final count = await db.update(
+      'followups', 
+      {'active': 0,
+      'resolved': today},
+      where: 'id = ?',
+      whereArgs: [id]
+      );
+  }
+
 Future<Map<String, dynamic>> addNewFollowUp(
   String cif,
   String taskType,
@@ -216,9 +231,12 @@ Future<Map<String, dynamic>> addNewFollowUp(
     'employeeId': rm['id'],
     'customerCif': cif,
     'name': cust['name'],
+    'created': DateFormat('yyyy-MM-dd').format(DateTime.now()),
+    'resolved': null,
     'taskType': taskType,
     'dueDate': dueDate,
     'dueTime': dueTime,
+    'active': 1,
   };
 
   // Throws a DatabaseException on failure (foreign key, duplicate id, etc.)
