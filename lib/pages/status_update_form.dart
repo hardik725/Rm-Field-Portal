@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:rm_field_portal/models/customer_model.dart';
+// import 'package:rm_field_portal/models/customer_model.dart';
 // import 'package:rm_field_portal/models/customer_model.dart';
 // import 'package:rm_field_portal/services/database_service.dart';
 import '../providers/customer_provider.dart';

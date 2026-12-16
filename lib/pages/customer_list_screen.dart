@@ -23,16 +23,16 @@ class CustomerListScreen extends StatefulWidget {
 class _CustomerListScreenState extends State<CustomerListScreen> {
   CustomerFilter _filter = CustomerFilter.all;
   String _query = '';
-  List<Map<String,dynamic>> customerdata = [];
-  bool isLoading = true;
-  void _loadCustomerData () {
-    // Employee employee = context.read<SessionProvider>().employee!;
-    List<Map<String,dynamic>> data = context.read<CustomerProvider>().customerData;
-    setState(() {
-      customerdata = data;
-      isLoading = false;
-    });
-  }
+  // List<Map<String,dynamic>> customerdata = [];
+  // bool isLoading = true;
+  // void _loadCustomerData () {
+  //   // Employee employee = context.read<SessionProvider>().employee!;
+  //   List<Map<String,dynamic>> data = context.read<CustomerProvider>().customerData;
+  //   setState(() {
+  //     customerdata = data;
+  //     isLoading = false;
+  //   });
+  // }
 
   static const _labels = {
     CustomerFilter.all: 'All',
@@ -69,14 +69,15 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     }).toList();
   }
 
-  @override 
-  void initState(){
-    super.initState();
-    _loadCustomerData();
-  }
+  // @override 
+  // void initState(){
+  //   super.initState();
+  //   _loadCustomerData();
+  // }
   @override
   Widget build(BuildContext context) {
-    final customers = _visibleCustomers(customerdata);
+    final allCustomers = context.watch<CustomerProvider>().customerData;
+    final customers = _visibleCustomers(allCustomers);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.navy,
@@ -86,12 +87,10 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
           IconButton(onPressed: () {}, icon: const Icon(Icons.filter_list)),
         ],
       ),
-      body: isLoading ?
-      const Center(child: CircularProgressIndicator())
-      :
+      body: 
       Column(
         children: [
-          _buildSearchAndFilters(customerdata),
+          _buildSearchAndFilters(allCustomers),
           Expanded(
             child: customers.isEmpty
                 ? Center(

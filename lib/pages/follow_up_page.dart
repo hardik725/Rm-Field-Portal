@@ -10,7 +10,7 @@ import '../models/follow_up.dart';
 import '../providers/session_provider.dart';
 import '../utils/app_route.dart';
 import '../widgets/followup_card.dart';
-import 'customer_detail_screen.dart';
+// import 'customer_detail_screen.dart';
 
 class FollowUpListScreen extends StatefulWidget {
   const FollowUpListScreen({super.key});

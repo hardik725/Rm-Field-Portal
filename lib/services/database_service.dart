@@ -207,7 +207,7 @@ class DatabaseService {
 
   Future<void>updateFollowUpStatus(String id, String today) async{
     final db = await database;
-    final count = await db.update(
+    await db.update(
       'followups', 
       {'active': 0,
       'resolved': today},
@@ -249,6 +249,57 @@ Future<Map<String, dynamic>> addNewFollowUp(
   return followUp;
 }
 
+Future<Map<String,dynamic>> addCustomer(
+  String name,
+  String segment,
+  String status,
+  String location,
+  String mobile,
+  String email,
+  String panStatus,
+  String rmId,
+  String rmName,
+) async {
+  final db = await database;
+  final date = DateFormat('yyyy-MM-dd').format(DateTime.now());
+  final tt = await db.query('customers',
+  columns: ['cif'],
+  orderBy: 'CAST(cif as INTEGER) DESC',
+  limit: 1);
+  final String cif = tt.isEmpty ? '100000' : (int.parse(tt.first['cif'].toString())+1).toString();
+  final customer = <String,dynamic>{
+    'cif': cif,
+    'name': name,
+    'segment': segment,
+    'status': status,
+    'location': location,
+    'mobile': mobile,
+    'email': email,
+    'panStatus': panStatus,
+    'currentProduct': null,
+    'eligibleLimit': null,
+    'rmId': rmId,
+    'rmName': rmName,
+    'rmAssignedOn': date
+  };
+  await db.insert('customers', customer);
+  return customer; 
+}
+/*
+    cif: '88492018',
+    name: 'Vikram Singh',
+    segment: 'Premium',
+    status: CustomerStatus.verified,
+    location: 'Bandra',
+    mobile: '+91 98200 55555',
+    email: 'vikram.s@mail.com',
+    panStatus: 'Verified',
+    currentProduct: 'Savings Plus',
+    eligibleLimit: '₹12,00,000',
+    rmId: 'EMP10429',
+    rmName: 'Rahul Sharma',
+    rmAssignedOn: '2021-11-30',
+*/
   Future<void> closeDatabase() async {
     if (_database != null && _database!.isOpen) {
       await _database!.close();

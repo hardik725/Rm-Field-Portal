@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 // import 'package:rm_field_portal/models/customer_model.dart';
 import 'package:rm_field_portal/pages/follow_up_page.dart';
+import 'package:rm_field_portal/pages/new_customer.dart';
 import 'package:rm_field_portal/providers/followUp_provider.dart';
 // import 'package:rm_field_portal/services/database_service.dart';
 import 'package:rm_field_portal/utils/app_route.dart';
@@ -57,10 +58,15 @@ class _KpiCompState extends State<KpiComp> {
               children: [
                 Text('Quick Actions', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       child: QuickActionTile(
+                        onTap: (){
+                          Navigator.of(context).push(
+                            AppRoute.sharedAxis(const NewCustomer())
+                          );
+                        },
                         icon: Icons.person_add_alt_1_outlined,
                         label: 'New Lead',
                       ),
